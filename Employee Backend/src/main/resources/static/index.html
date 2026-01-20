@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management</title>
+</head>
+<body>
+
+<h2>Employee Management System</h2>
+
+<div id="popup" style="display:none; color:white; padding:10px; margin-bottom:10px;"></div>
+
+<form onsubmit="saveEmployee(); return false;">
+    <input type="hidden" id="empId">
+
+    <input type="text" id="name" placeholder="Name"><br><br>
+    <input type="email" id="email" placeholder="Email"><br><br>
+    <input type="number" id="salary" placeholder="Salary"><br><br>
+
+    <h3>Address</h3>
+    <input type="text" id="area" placeholder="Area"><br><br>
+    <input type="text" id="city" placeholder="City"><br><br>
+    <input type="text" id="district" placeholder="District"><br><br>
+    <input type="text" id="pincode" placeholder="Pincode"><br><br>
+
+    <button type="submit">Save</button>
+</form>
+
+<hr>
+
+<select id="city">
+  <option value="1">Delhi</option>
+  <option value="2">Mumbai</option>
+</select>
+
+<select id="district">
+  <option value="3">South Delhi</option>
+  <option value="4">North Delhi</option>
+</select>
+<br><br>
+
+<h3>Employee List</h3>
+
+<table border="1" cellpadding="5">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Salary</th>
+            <th>City</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="employeeTable"></tbody>
+</table>
+
+<script>
+
+const API_URL = "http://localhost:8080/employees";
+
+function showPopup(message, isError = true) {
+    const popup = document.getElementById("popup");
+    popup.style.display = "block";
+    popup.style.background = isError ? "red" : "green";
+    popup.innerText = message;
+
+    setTimeout(() => {
+        popup.style.display = "none";
+    }, 3000);
+}
+
+async function saveEmployee() {
+
+    // 1️⃣ Input fields
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const salary = document.getElementById("salary").value.trim();
+
+    // 2️⃣ FRONTEND VALIDATION (MOST IMPORTANT)
+    if (name === "" || email === "" || salary === "") {
+        showPopup("All fields are required", true);
+        return; // ⛔ STOP here
+    }
+
+    // 3️⃣ Employee Object
+    const employee = {
+        name: name,
+        email: email,
+        salary: salary
+    };
+
+    // 4️⃣ API Call
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(employee)
+    });
+
+    // 5️⃣ Error from backend
+    if (!response.ok) {
+        const error = await response.json();
+        showPopup(error.error, true);
+        return;
+    }
+
+    // 6️⃣ Success
+    showPopup("Employee added successfully", false);
+}
+
+</script>
+
+
+</body>
+</html>

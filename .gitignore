@@ -1,0 +1,12 @@
+# Backend (Spring Boot)
+employee-backend/target
+*.log
+
+# Frontend (React)
+employee-frontend/node_modules
+employee-frontend/build
+
+# Common
+.env
+.idea
+.vscode
